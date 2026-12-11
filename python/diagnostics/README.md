@@ -46,6 +46,8 @@ Current capabilities:
 * Container memory usage and limits
 * Container CPU time
 * Container process count
+* Apple Container configuration through environment variables
+* Local mode that skips remote container diagnostics
 
 ## Requirements
 
@@ -65,10 +67,45 @@ pip install -r python/diagnostics/requirements.txt
 
 ## Usage
 
-Run:
+Run the full diagnostic:
 
 ```bash
 python python/diagnostics/diagnostic.py
+```
+
+Run local checks only:
+
+```bash
+python python/diagnostics/diagnostic.py --local
+```
+
+`--local` skips the remote Apple Container checks but still runs system, CPU, network, memory, and disk checks.
+
+## Configuration
+
+Apple Container settings are read from environment variables:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DIAGNOSTIC_REMOTE_HOST` | `aiserver@192.168.1.20` | SSH target |
+| `DIAGNOSTIC_SSH_KEY` | `~/.ssh/id_ed25519_homelab` | SSH private key |
+| `DIAGNOSTIC_CLI` | `/Users/aiserver/Library/Application Support/dev.wouter.davit/platform/1.3.1/bin/container` | `container` CLI path |
+
+Example:
+
+```bash
+export DIAGNOSTIC_REMOTE_HOST="aiserver@192.168.1.20"
+export DIAGNOSTIC_SSH_KEY="$HOME/.ssh/id_ed25519_homelab"
+export DIAGNOSTIC_CLI="/Users/aiserver/Library/Application Support/dev.wouter.davit/platform/1.3.1/bin/container"
+python python/diagnostics/diagnostic.py
+```
+
+If the SSH key is missing, the Apple Container section reports a clear error instead of running the SSH command; the rest of the diagnostic still runs.
+
+## Tests
+
+```bash
+python3 python/diagnostics/test_diagnostic.py -v
 ```
 
 ## Development Roadmap
