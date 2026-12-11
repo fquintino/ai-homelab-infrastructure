@@ -100,34 +100,40 @@ The homelab is designed around several interconnected layers:
       Prometheus        Grafana
 ```
 
+## What works now
+
+- **Documentation:** architecture, network, storage, Docker, TrueNAS, Prometheus, and Grafana notes are in `docs/`.
+- **Python diagnostics:** `python/diagnostics/diagnostic.py` v0.1.0 collects host, OS, CPU, memory, disk, network, gateway/DNS/reachability checks, and remote Apple Container statistics. See `python/diagnostics/README.md`.
+- **Scope:** this repository documents the homelab and includes the diagnostic tool. Deployment manifests and container configs are not stored here yet.
+
 ## Repository Structure
 
 ```text
-docs/          Infrastructure documentation
-docker/        Container configurations
-python/        Python tools and AI applications
-scripts/       Automation and maintenance scripts
-configs/       Service configuration files
-diagrams/      Infrastructure diagrams
+docs/          Architecture, infrastructure, and monitoring documentation
+python/        Python tools and diagnostics
 ```
 
 ## Projects
 
-### AI Infrastructure
+### Infrastructure Documentation
 
-Coming soon.
-
-### RAG Knowledge Base
-
-Coming soon.
-
-### AI Infrastructure Monitoring Agent
-
-Coming soon.
+Architecture, network, storage, Docker, TrueNAS, Prometheus, and Grafana notes.
 
 ### Python Infrastructure Tools
 
-Coming soon.
+`python/diagnostics/diagnostic.py` v0.1.0: host/OS/CPU/memory/disk/network diagnostics and remote Apple Container statistics. See `python/diagnostics/README.md`.
+
+### AI Infrastructure
+
+Planned: local model/RAG/agent services and integration with the homelab.
+
+### RAG Knowledge Base
+
+Planned: documentation and troubleshooting knowledge base.
+
+### AI Infrastructure Monitoring Agent
+
+Planned: health analysis, anomaly detection, and alerting.
 
 ## Documentation
 
@@ -164,12 +170,12 @@ Public documentation will use sanitized examples where necessary.
 ## Roadmap
 
 * [x] Create AI Homelab repository
-* [ ] Document infrastructure architecture
-* [ ] Document network architecture
-* [ ] Document Docker environment
-* [ ] Document monitoring stack
+* [x] Document infrastructure architecture
+* [x] Document network architecture
+* [x] Document Docker environment
+* [x] Document monitoring stack
 * [ ] Document AI stack
-* [ ] Create Python infrastructure tools
+* [x] Create Python infrastructure tools
 * [ ] Build RAG application
 * [ ] Build AI Agent
 * [ ] Integrate AI with infrastructure monitoring

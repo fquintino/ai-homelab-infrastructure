@@ -73,7 +73,7 @@ python python/diagnostics/diagnostic.py
 
 ## Development Roadmap
 
-### v0.1
+### v0.1 — implemented
 
 Basic system diagnostics:
 
@@ -85,7 +85,7 @@ Basic system diagnostics:
 * IPv4 and IPv6 addresses
 * Network interface status
 
-### v0.2
+### v0.2 — implemented
 
 Advanced network diagnostics:
 
@@ -95,7 +95,7 @@ Advanced network diagnostics:
 * DNS resolution check
 * Network reachability check
 
-### v0.3
+### v0.3 — implemented
 
 Container diagnostics:
 
@@ -107,7 +107,7 @@ Container diagnostics:
 * CPU time
 * Process count
 
-### v0.4
+### v0.4 — planned
 
 Prometheus integration:
 
