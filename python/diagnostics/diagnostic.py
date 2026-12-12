@@ -14,6 +14,7 @@ import platform
 import shutil
 import socket
 import subprocess
+import argparse
 import json
 from datetime import datetime, timezone
 
@@ -27,17 +28,33 @@ APPLE_CONTAINER_CLI = (
 )
 
 
-def run_remote_command(command):
+def get_remote_config():
+    """Return Apple Container connection settings from environment variables."""
+    return {
+        "host": os.getenv("DIAGNOSTIC_REMOTE_HOST", APPLE_CONTAINER_HOST),
+        "ssh_key": os.path.expanduser(
+            os.getenv("DIAGNOSTIC_SSH_KEY", APPLE_CONTAINER_SSH_KEY)
+        ),
+        "cli": os.getenv("DIAGNOSTIC_CLI", APPLE_CONTAINER_CLI),
+    }
+
+
+def run_remote_command(command, config):
     """Run a command on the Apple Container host via SSH."""
+    ssh_key = config["ssh_key"]
+
+    if not os.path.exists(ssh_key):
+        raise RuntimeError(f"SSH key not found: {ssh_key}")
+
     try:
         result = subprocess.run(
             [
                 "ssh",
                 "-i",
-                APPLE_CONTAINER_SSH_KEY,
+                ssh_key,
                 "-o",
                 "BatchMode=yes",
-                APPLE_CONTAINER_HOST,
+                config["host"],
                 command,
             ],
             capture_output=True,
@@ -48,7 +65,7 @@ def run_remote_command(command):
 
     except subprocess.TimeoutExpired as error:
         raise RuntimeError(
-            f"Timed out executing remote command on {APPLE_CONTAINER_HOST}"
+            f"Timed out executing remote command on {config['host']}"
         ) from error
 
     except subprocess.CalledProcessError as error:
@@ -58,23 +75,26 @@ def run_remote_command(command):
         )
 
         raise RuntimeError(
-            f"Failed to execute remote command on {APPLE_CONTAINER_HOST}: "
+            f"Failed to execute remote command on {config['host']}: "
             f"{error_message}"
         ) from error
 
     return result.stdout.strip()
 
 
-def get_apple_container_info():
+def get_apple_container_info(config):
     """Collect Apple Container information from the remote host."""
-    output = run_remote_command(f"'{APPLE_CONTAINER_CLI}' list --format json")
+    output = run_remote_command(
+        f"'{config['cli']}' list --format json",
+        config,
+    )
 
     return json.loads(output)
 
 
-def get_apple_container_summary():
+def get_apple_container_summary(config):
     """Return a concise summary of Apple Containers."""
-    containers = get_apple_container_info()
+    containers = get_apple_container_info(config)
 
     summary = []
 
@@ -94,18 +114,19 @@ def get_apple_container_summary():
     return summary
 
 
-def get_apple_container_stats():
+def get_apple_container_stats(config):
     """Collect resource usage statistics from Apple Containers."""
     output = run_remote_command(
-        f"'{APPLE_CONTAINER_CLI}' stats --no-stream --format json"
+        f"'{config['cli']}' stats --no-stream --format json",
+        config,
     )
 
     return json.loads(output)
 
 
-def get_apple_container_stats_summary():
+def get_apple_container_stats_summary(config):
     """Return a concise summary of Apple Container resource usage."""
-    stats = get_apple_container_stats()
+    stats = get_apple_container_stats(config)
 
     summary = []
 
@@ -133,6 +154,21 @@ def get_apple_container_stats_summary():
         )
 
     return summary
+
+
+def collect_apple_container_data(config, local):
+    """Return container summaries, or empty lists in local mode."""
+    if local:
+        return [], []
+
+    try:
+        stats = get_apple_container_stats_summary(config)
+        containers = get_apple_container_summary(config)
+    except RuntimeError as error:
+        print(f"Unable to collect Apple Container diagnostics: {error}")
+        return [], []
+
+    return containers, stats
 
 
 def get_system_info():
@@ -280,8 +316,21 @@ def print_section(title, data):
         print(f"{label}: {value}")
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Run AI Homelab infrastructure diagnostics."
+    )
+    parser.add_argument(
+        "--local",
+        action="store_true",
+        help="Skip Apple Container diagnostics and run local checks only.",
+    )
+    return parser.parse_args()
+
+
 def main():
     """Run the infrastructure diagnostic."""
+    args = parse_args()
     print()
     print("AI Homelab Infrastructure Diagnostics")
     print("Version 0.1.0")
@@ -324,13 +373,15 @@ def main():
     print("Apple Containers")
     print("=" * 50)
 
-    try:
-        stats = get_apple_container_stats_summary()
-        containers = get_apple_container_summary()
-    except RuntimeError as error:
-        print(f"Unable to collect Apple Container diagnostics: {error}")
+    if args.local:
+        print("Skipped: local mode")
         containers = []
         stats = []
+    else:
+        containers, stats = collect_apple_container_data(
+            get_remote_config(),
+            local=False,
+        )
 
     for container in containers:
         print(f"Container: {container['id']}")
