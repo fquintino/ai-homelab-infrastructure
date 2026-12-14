@@ -103,7 +103,7 @@ The homelab is designed around several interconnected layers:
 ## What works now
 
 - **Documentation:** architecture, network, storage, Docker, TrueNAS, Prometheus, and Grafana notes are in `docs/`.
-- **Python diagnostics:** `python/diagnostics/diagnostic.py` v0.1.0 collects host, OS, CPU, memory, disk, network, gateway/DNS/reachability checks, and remote Apple Container statistics. See `python/diagnostics/README.md`.
+- **Python diagnostics:** `python/diagnostics/diagnostic.py` v0.1.0 collects host, OS, CPU, memory, disk, network, and gateway/DNS/reachability checks. See `python/diagnostics/README.md`.
 - **Scope:** this repository documents the homelab and includes the diagnostic tool. Deployment manifests and container configs are not stored here yet.
 
 ## Repository Structure
@@ -121,7 +121,7 @@ Architecture, network, storage, Docker, TrueNAS, Prometheus, and Grafana notes.
 
 ### Python Infrastructure Tools
 
-`python/diagnostics/diagnostic.py` v0.1.0: host/OS/CPU/memory/disk/network diagnostics and remote Apple Container statistics. See `python/diagnostics/README.md`.
+`python/diagnostics/diagnostic.py` v0.1.0: host/OS/CPU/memory/disk/network diagnostics. See `python/diagnostics/README.md`.
 
 ### AI Infrastructure
 
