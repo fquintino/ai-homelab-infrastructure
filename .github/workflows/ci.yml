@@ -1,19 +1,26 @@
-name: tests
+name: diagnostics tests
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths:
+      - "python/diagnostics/**"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install diagnostics requirements
         run: pip install -r python/diagnostics/requirements.txt
-      - name: Run tests
+      - name: Compile diagnostics
+        run: python3 -m py_compile python/diagnostics/diagnostic.py
+      - name: Run diagnostics tests
         run: python3 python/diagnostics/test_diagnostic.py -q
